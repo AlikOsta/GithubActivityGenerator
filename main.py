@@ -1,16 +1,19 @@
-from app.generator import generate_commits
+from app.git_client import GitClient
 
 
 def main():
-    commits = generate_commits(
-        days=7,
-        min_commits=1,
-        max_commits=5,
-        variability=True
-    )
+    git = GitClient(repo_url="git@github.com:....")
 
-    for commit in commits:
-        print(commit.strftime("%Y-%m-%d %H:%M:%S"))
+    if not git.check_git():
+        print("Git не установлен!")
+        return
+
+    git.connect()
+
+    if git.check_connection():
+        print("GitHub: подключение успешно")
+    else:
+        print("GitHub: нет доступа к репозиторию")
 
 
 if __name__ == "__main__":
