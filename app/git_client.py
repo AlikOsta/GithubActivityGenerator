@@ -9,6 +9,7 @@ class GitClient:
     def __init__(self, repo_url: str):
         self.repo_url = repo_url
         self.repo_path = Path.cwd()
+        self.activity_path = None
 
     def _run(self, *args: str) -> subprocess.CompletedProcess:
         """Выполняет Git-команду в текущей директории."""
@@ -57,4 +58,17 @@ class GitClient:
         result = self._run("ls-remote", "origin")
         return result.returncode == 0
 
-        
+    def create_activity_dir(self) -> Path:
+        """Создаёт директорию activity, если она отсутствует."""
+        activity_path = self.repo_path / "activity"
+        activity_path.mkdir(exist_ok=True)
+        self.activity_path = activity_path
+        return self.activity_path
+
+    def add(self) -> None:
+        """Добавляет файлы из activity в индекс Git."""
+        if not self.activity_path.is_dir():
+            raise FileNotFoundError(f"Директория не найдена: {self.activity_path}")
+        result = self._run("add", "activity/")
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip())
