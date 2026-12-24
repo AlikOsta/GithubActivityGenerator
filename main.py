@@ -37,6 +37,8 @@ def main():
         )
 
     print("Коммит успешно создан!")
+    git.push()
+    print("GitHub: изменения успешно отправлены!")
 
 
 if __name__ == "__main__":

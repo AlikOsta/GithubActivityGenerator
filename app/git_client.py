@@ -108,3 +108,11 @@ class GitClient:
                 f"Commit #{commit_number} | "
                 f"{commit_date:%Y-%m-%d %H:%M:%S}\n"
             )
+
+    def push(self) -> None:
+        """Отправляет локальные коммиты в GitHub."""
+        result = self._run("push", "-u", "origin", "HEAD")
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"Ошибка отправки изменений в GitHub:\n{result.stderr.strip()}"
+            )
