@@ -1,6 +1,8 @@
 
+import os
 import subprocess
 from pathlib import Path
+from datetime import datetime
 
 
 class GitClient:
@@ -60,9 +62,8 @@ class GitClient:
 
     def create_activity_dir(self) -> Path:
         """Создаёт директорию activity, если она отсутствует."""
-        activity_path = self.repo_path / "activity"
-        activity_path.mkdir(exist_ok=True)
-        self.activity_path = activity_path
+        self.activity_path = self.repo_path / "activity"
+        self.activity_path.mkdir(exist_ok=True)
         return self.activity_path
 
     def add(self) -> None:
@@ -72,3 +73,38 @@ class GitClient:
         result = self._run("add", "activity/")
         if result.returncode != 0:
             raise RuntimeError(result.stderr.strip())
+
+
+    def commit(self, message: str, commit_date: datetime) -> None:
+        """Создаёт коммит с указанной датой и временем."""
+        commit_date = commit_date.strftime("%Y-%m-%dT%H:%M:%S")
+
+        env = os.environ.copy()
+        env["GIT_AUTHOR_DATE"] = commit_date
+        env["GIT_COMMITTER_DATE"] = commit_date
+
+        result = subprocess.run(
+            ["git", "commit", "-m", message],
+            cwd=self.repo_path,
+            env=env,
+            capture_output=True,
+            text=True
+        )
+
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip())
+
+    def add_activity(self, commit_number: int, commit_date: datetime) -> None:
+        """Добавляет запись об активности в activity.txt."""
+
+        if self.activity_path is None:
+            self.activity_path = self.repo_path / "activity"
+            self.activity_path.mkdir(exist_ok=True)
+
+        file_path = self.activity_path / "activity.txt"
+
+        with file_path.open("a", encoding="utf-8") as file:
+            file.write(
+                f"Commit #{commit_number} | "
+                f"{commit_date:%Y-%m-%d %H:%M:%S}\n"
+            )
