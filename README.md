@@ -2,7 +2,11 @@
 
 # 🚀 GitHub Activity Generator
 
-**Автоматизация активности GitHub**
+Автоматизация Git-коммитов с помощью Python
+
+[![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://www.python.org/)
+[![Git](https://img.shields.io/badge/Git-Required-orange.svg)](https://git-scm.com/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 </div>
 
