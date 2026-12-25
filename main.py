@@ -1,4 +1,3 @@
-from datetime import datetime
 from app.git_client import GitClient
 from app.generator import generate_commits
 from app.config import get_config
@@ -6,21 +5,18 @@ from logger_config import logger
 
 
 def main():
-
+    """Запуск проекта"""
     data = get_config()
-
-    logger.info(data["repo_link"])
-
     git = GitClient(data["repo_link"])
 
     if not git.check_git():
-        print("Git не установлен!")
+        logger.error("Git не установлен!")
         return
 
     git.connect()
 
     if not git.check_connection():
-        print("GitHub: ошибка подключения")
+        logger.error("GitHub: ошибка подключения")
         return
 
     git.create_activity_dir()
@@ -32,19 +28,19 @@ def main():
         variability=bool(data["variability"]),
     )
 
-    n = 0
+    commit_number = 0
     for commit_date in commits:
-        n += 1
-        git.add_activity(n, commit_date)
+        commit_number += 1
+        git.add_activity(commit_number, commit_date)
         git.add()
         git.commit(
-            message=f"Test commit - {n}",
-            commit_date=commit_date
+            message=f"Add commit - {commit_number}",
+            commit_date=commit_date,
         )
 
-    print("Коммит успешно создан!")
+    logger.info("Коммит успешно создан!")
     git.push()
-    print("GitHub: изменения успешно отправлены!")
+    logger.info("GitHub: изменения успешно отправлены!")
 
 if __name__ == "__main__":
     main()
