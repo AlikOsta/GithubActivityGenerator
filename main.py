@@ -28,6 +28,7 @@ def main():
         min_commits=int(data["min_commits"]),
         max_commits=int(data["max_commits"]),
         variability=bool(data["variability"]),
+        with_weekends=bool(data["with_weekends"]),
     )
 
     with Progress(
@@ -44,7 +45,7 @@ def main():
             git.add()
             git.commit(message=f"Add commit - {commit_number}", commit_date=commit_date,)
             progress.advance(commits_task)
-        progress.update(commits_task, description="Push to GitHub")
+        progress.update(commits_task, visible=False)
 
         try:
             git.push()

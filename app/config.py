@@ -11,6 +11,7 @@ def get_config() -> dict:
         "min_commits": os.getenv("MIN_COMMITS"),
         "max_commits": os.getenv("MAX_COMMITS"),
         "variability": os.getenv("VARIABLITY"),
+        "with_weekends": os.getenv("WITH_WEEKENDS")
     }
 
     return data
