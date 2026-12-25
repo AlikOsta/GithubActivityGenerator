@@ -1,10 +1,17 @@
 from datetime import datetime
 from app.git_client import GitClient
 from app.generator import generate_commits
+from app.config import get_config
+from logger_config import logger
 
 
 def main():
-    git = GitClient(repo_url="git@github.com:AlikOsta/TestGitActivity.git")
+
+    data = get_config()
+
+    logger.info(data["repo_link"])
+
+    git = GitClient(data["repo_link"])
 
     if not git.check_git():
         print("Git не установлен!")
@@ -18,12 +25,11 @@ def main():
 
     git.create_activity_dir()
 
-
     commits = generate_commits(
-        days=2,
-        min_commits=1,
-        max_commits=2,
-        variability=True
+        days=int(data["days"]),
+        min_commits=int(data["min_commits"]),
+        max_commits=int(data["max_commits"]),
+        variability=bool(data["variability"]),
     )
 
     n = 0
@@ -39,7 +45,6 @@ def main():
     print("Коммит успешно создан!")
     git.push()
     print("GitHub: изменения успешно отправлены!")
-
 
 if __name__ == "__main__":
     main()
